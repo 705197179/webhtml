@@ -1,0 +1,15 @@
+﻿{
+  "_说明": "复制本文件为 config.local.json 后修改；config.local.json 不建议提交。",
+  "obsidian": {
+    "vault_path": "C:/Users/l/Documents/MyObsidianVault",
+    "inbox_dir": "0-INBOX"
+  },
+  "failure": {
+    "min_content_chars": 2000
+  },
+  "ai": {
+    "api_key": "sk-xxx",
+    "base_url": "https://api.openai.com/v1",
+    "model": "gpt-4o-mini"
+  }
+}

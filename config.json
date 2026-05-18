@@ -1,0 +1,40 @@
+﻿{
+  "_说明": "Demo 默认把 Markdown 保存到当前 demo 目录的 0-INBOX。正式使用时可在 config.local.json 里覆盖 vault_path。",
+  "obsidian": {
+    "vault_path": ".",
+    "inbox_dir": "0-INBOX"
+  },
+  "fetching": {
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36 MicroMessenger/8.0",
+    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "accept_language": "zh-CN,zh;q=0.9,en;q=0.8",
+    "timeout": 30
+  },
+  "failure": {
+    "min_content_chars": 2000,
+    "warn_content_chars": 5000,
+    "on_failure": "save_link_stub"
+  },
+  "tags": {
+    "default": ["inbox", "article", "wechat"],
+    "preserve_case": ["AI", "LLM", "RAG", "CTF", "CVE", "PoC", "SOC", "XDR"],
+    "auto_tag": true
+  },
+  "ai": {
+    "enabled": true,
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "model": "gpt-4o-mini",
+    "max_tokens": 2000,
+    "timeout": 60,
+    "prompt": "你是一个文章分析助手。请分析以下微信公众号文章，严格以 JSON 格式返回：\n{\"summary\": \"2-3句中文摘要\", \"key_points\": [\"关键点1\", \"关键点2\", \"关键点3\"], \"tags\": [\"标签1\", \"标签2\"]}\n\n标签要求：\n- 用英文小写，多个词用连字符连接（如 machine-learning）\n- 中文领域概念可保留中文（如 人工智能）\n- 3-6 个标签，涵盖文章主题、技术领域、应用场景\n- 不要包含 inbox、article、wechat 这些已有标签"
+  },
+  "noise_patterns": [
+    "^微信扫一扫$",
+    "^关注该公众号$",
+    "^继续滑动看下一个$",
+    "^向上滑动看下一个$",
+    "^阅读原文$",
+    "^喜欢此内容的人还喜欢$"
+  ]
+}

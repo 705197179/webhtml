@@ -1,0 +1,22 @@
+﻿{
+  "keyword_tags": {
+    "AI": ["AI"],
+    "LLM": ["LLM"],
+    "RAG": ["RAG"],
+    "大模型": ["AI", "LLM"],
+    "人工智能": ["AI"],
+    "漏洞": ["security", "vulnerability"],
+    "CVE": ["CVE", "security"],
+    "PoC": ["PoC", "security"],
+    "应急响应": ["security", "incident-response"],
+    "红队": ["security", "red-team"],
+    "蓝队": ["security", "blue-team"],
+    "CTF": ["CTF"],
+    "Python": ["python"],
+    "JavaScript": ["javascript"],
+    "Docker": ["docker"],
+    "Kubernetes": ["kubernetes"],
+    "Obsidian": ["obsidian"],
+    "微信": ["wechat"]
+  }
+}
