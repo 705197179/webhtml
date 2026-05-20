@@ -27,7 +27,7 @@
     "model": "gpt-4o-mini",
     "max_tokens": 2000,
     "timeout": 60,
-    "prompt": "你是一个文章分析助手。请分析以下微信公众号文章，严格以 JSON 格式返回：\n{\"summary\": \"2-3句中文摘要\", \"key_points\": [\"关键点1\", \"关键点2\", \"关键点3\"], \"tags\": [\"标签1\", \"标签2\"]}\n\n标签要求：\n- 用英文小写，多个词用连字符连接（如 machine-learning）\n- 中文领域概念可保留中文（如 人工智能）\n- 3-6 个标签，涵盖文章主题、技术领域、应用场景\n- 不要包含 inbox、article、wechat 这些已有标签"
+    "prompt": "你是一个文章整理 agent。请分析微信公众号文章，并严格以 JSON 格式返回：\n{\"summary\": \"2-3句中文摘要\", \"why_it_matters\": \"这篇文章值得保存/关注的原因，1句中文\", \"audience\": \"适合阅读的人群，1句中文\", \"key_points\": [\"关键点1\", \"关键点2\", \"关键点3\"], \"action_items\": [\"可以执行的下一步1\", \"可以执行的下一步2\"], \"tags\": [\"tag-one\", \"tag-two\"]}\n\n要求：\n- 不要输出 JSON 以外的内容\n- key_points 3-6 条，action_items 0-5 条\n- tags 3-6 个，不要包含 inbox、article、wechat\n- 英文标签小写，多个词用连字符连接；中文领域概念可保留中文"
   },
   "noise_patterns": [
     "^微信扫一扫$",

@@ -260,6 +260,12 @@ def build_frontmatter(
     return "\n".join(fm)
 
 
+def replace_frontmatter_tags(markdown: str, tags: list[str]) -> str:
+    """Replace the frontmatter tags line after AI adds more tags."""
+    new_tags_line = "tags: [" + ", ".join(_yaml_tag(t) for t in tags) + "]"
+    return re.sub(r"(?m)^tags:\s*\[.*\]$", new_tags_line, markdown, count=1)
+
+
 # ==================== 微信文章解析 ====================
 
 
@@ -433,6 +439,16 @@ def build_ai_section(ai_result: dict) -> str:
         lines.append("")
         lines.append(summary)
         lines.append("")
+    why_it_matters = ai_result.get("why_it_matters", "")
+    audience = ai_result.get("audience", "")
+    if why_it_matters or audience:
+        lines.append("## Agent 判断")
+        lines.append("")
+        if why_it_matters:
+            lines.append(f"- 阅读价值: {why_it_matters}")
+        if audience:
+            lines.append(f"- 适合人群: {audience}")
+        lines.append("")
     key_points = ai_result.get("key_points", [])
     if key_points:
         lines.append("## 关键要点")
@@ -440,9 +456,34 @@ def build_ai_section(ai_result: dict) -> str:
         for kp in key_points:
             lines.append(f"- {kp}")
         lines.append("")
+    action_items = ai_result.get("action_items", [])
+    if action_items:
+        lines.append("## 可执行事项")
+        lines.append("")
+        for item in action_items:
+            lines.append(f"- [ ] {item}")
+        lines.append("")
     lines.append("---")
     lines.append("")
     return "\n".join(lines)
+
+
+def apply_ai_result_to_doc(doc: dict, ai_result: dict, config: dict) -> list[str]:
+    """Merge AI tags into the document and insert the agent section."""
+    ai_tags = [
+        normalize_tag(t, config["tags"]["preserve_case"])
+        for t in ai_result.get("tags", [])
+    ]
+    doc["tags"] = build_tags(doc["tags"], ai_tags)
+    doc["full_md"] = replace_frontmatter_tags(doc["full_md"], doc["tags"])
+
+    ai_section = build_ai_section(ai_result)
+    marker = f"# {doc['article']['title']}\n"
+    idx = doc["full_md"].find(marker)
+    if idx != -1:
+        insert_pos = idx + len(marker)
+        doc["full_md"] = doc["full_md"][:insert_pos] + "\n" + ai_section + doc["full_md"][insert_pos:]
+    return ai_tags
 
 
 def convert_article(
@@ -504,16 +545,7 @@ def convert_article(
         print("🤖 AI 分析中...")
         ai_result = analyze_article(title, doc["body"], config)
         if ai_result:
-            ai_tags = [normalize_tag(t, config["tags"]["preserve_case"]) for t in ai_result.get("tags", [])]
-            doc["tags"] = build_tags(doc["tags"], ai_tags)
-            ai_section = build_ai_section(ai_result)
-            # 在 frontmatter 与正文之间插入 AI 摘要
-            marker = f"# {title}\n"
-            full = doc["full_md"]
-            idx = full.find(marker)
-            if idx != -1:
-                insert_pos = idx + len(marker)
-                doc["full_md"] = full[:insert_pos] + "\n" + ai_section + full[insert_pos:]
+            ai_tags = apply_ai_result_to_doc(doc, ai_result, config)
             print(f"✅ AI 摘要已生成，推荐标签: {ai_tags}")
 
     if dry_run:
@@ -581,15 +613,7 @@ def main() -> None:
         if not args.no_ai and is_ai_enabled(config):
             ai_result = analyze_article(doc["article"]["title"], doc["body"], config)
             if ai_result:
-                ai_tags = [normalize_tag(t, config["tags"]["preserve_case"]) for t in ai_result.get("tags", [])]
-                doc["tags"] = build_tags(doc["tags"], ai_tags)
-                ai_section = build_ai_section(ai_result)
-                marker = f"# {doc['article']['title']}\n"
-                full = doc["full_md"]
-                idx = full.find(marker)
-                if idx != -1:
-                    insert_pos = idx + len(marker)
-                    doc["full_md"] = full[:insert_pos] + "\n" + ai_section + full[insert_pos:]
+                apply_ai_result_to_doc(doc, ai_result, config)
         print(doc["full_md"])
     else:
         result = convert_article(
@@ -606,6 +630,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
 
